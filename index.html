@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart To-Do List</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f0f8ff; }
+    h1 { color: #0074D9; }
+    input, button { padding: 8px; margin: 5px; }
+    ul { list-style: none; padding: 0; }
+    li { background: #fff; padding: 10px; margin: 5px 0; border-radius: 5px; display: flex; justify-content: space-between; }
+    .done { text-decoration: line-through; color: gray; }
+    .filters button { margin-right: 5px; }
+  </style>
+</head>
+<body>
+  <h1>📝 Smart To-Do List</h1>
+  <input id="taskInput" placeholder="Enter a task" />
+  <button onclick="addTask()">Add</button>
+
+  <div class="filters">
+    <button onclick="showTasks('all')">All</button>
+    <button onclick="showTasks('active')">Active</button>
+    <button onclick="showTasks('completed')">Completed</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function saveTasks() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks(filter = 'all') {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      tasks.forEach((task, index) => {
+        if (filter === 'completed' && !task.done) return;
+        if (filter === 'active' && task.done) return;
+        const li = document.createElement('li');
+        li.className = task.done ? 'done' : '';
+        li.innerHTML = `
+          <span onclick="toggleTask(${index})">${task.text}</span>
+          <button onclick="deleteTask(${index})">❌</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value.trim()) {
+        tasks.push({ text: input.value, done: false });
+        input.value = '';
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function showTasks(filter) {
+      renderTasks(filter);
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
